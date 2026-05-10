@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Koinot Jangchisi - Premium Dizayn</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030008;
+            font-family: 'Rajdhani', sans-serif;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #ui {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            color: #fff;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .hud-left, .hud-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Glassmorphism UI */
+        .hud-item {
+            background: rgba(10, 15, 30, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-left: 4px solid #38bdf8;
+            font-size: 22px;
+            font-weight: 700;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud-item span { color: #38bdf8; font-family: 'Orbitron', sans-serif; }
+        .coins-text { color: #f59e0b !important; text-shadow: 0 0 10px rgba(245, 158, 11, 0.8) !important;}
+        .hp-text { color: #f43f5e !important; letter-spacing: 3px;}
+
+        .btn-small {
+            background: rgba(56, 189, 248, 0.15);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            pointer-events: auto;
+            text-transform: uppercase;
+        }
+        .btn-small:hover { background: rgba(56, 189, 248, 0.4); box-shadow: 0 0 15px rgba(56,189,248,0.5); transform: translateY(-2px);}
+
+        #buff-timers {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .timer-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        /* Ekranlar */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(15,23,42,0.8) 0%, rgba(3,0,8,0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 20;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        #game-over, #pause-screen, #shop-screen { display: none; }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 70px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 1), 0 0 10px rgba(255, 255, 255, 0.8);
+            letter-spacing: 5px;
+            text-align: center;
+            font-weight: 900;
+        }
+
+        button.main-btn {
+            font-family: 'Orbitron', sans-serif;
+            padding: 18px 50px;
+            font-size: 20px;
+            margin: 15px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.5), inset 0 2px 0 rgba(255,255,255,0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        button.main-btn:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 40px rgba(14, 165, 233, 0.8), inset 0 2px 0 rgba(255,255,255,0.4);
+        }
+        button.main-btn:active { transform: translateY(0); }
+
+        .shop-btn { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%) !important; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.5) !important;}
+        .danger-btn { background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important; box-shadow: 0 10px 30px rgba(225, 29, 72, 0.5) !important;}
+
+        .skins-container {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+            margin-bottom: 40px;
+        }
+
+        .skin-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            width: 160px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .skin-card:hover { transform: translateY(-10px); background: rgba(255,255,255,0.08); }
+        .skin-card.owned { border-color: rgba(245, 158, 11, 0.5); }
+        .skin-card.selected { border-color: #10b981; background: rgba(16, 185, 129, 0.15); box-shadow: 0 0 30px rgba(16,185,129,0.3);}
+        .skin-card h3 { margin: 0 0 15px 0; font-size: 20px; font-family: 'Orbitron', sans-serif;}
+        .skin-price { color: #f59e0b; font-weight: bold; margin-bottom: 20px; font-size: 22px; font-family: 'Orbitron', sans-serif;}
+        .skin-btn {
+            background: #0ea5e9; color: #fff; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; font-family: 'Orbitron', sans-serif; text-transform: uppercase;
+        }
+
+        #buff-message {
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: #10b981;
+            text-shadow: 0 0 30px #10b981, 0 0 10px #fff;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 15;
+            pointer-events: none;
+            letter-spacing: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="ui">
+        <div class="hud-left">
+            <div class="hud-item">Vaqt: <span id="time">0.0</span>s</div>
+            <div class="hud-item">O'lja: <span id="kill-count">0</span></div>
+        </div>
+        <div class="hud-right" style="align-items: flex-end;">
+            <div class="hud-item" style="border-left-color: #f59e0b;">Tangalar: <span id="coin-count" class="coins-text">0</span></div>
+            <div class="hud-item" style="border-left-color: #f43f5e;">Jon: <span id="hp-count" class="hp-text">❤️❤️❤️</span></div>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn-small" id="cam-btn">🎥 Kamera</button>
+                <button class="btn-small" id="pause-btn">⏸ Pauza</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taymerlar uchun UI joyi -->
+    <div id="buff-timers"></div>
+
+    <div id="buff-message">QALQON FAOL!</div>
+
+    <div id="start-screen" class="screen">
+        <h1 style="color: #fff;">Koinot Jangchisi</h1>
+        <p style="text-align:center; color:#94a3b8; max-width: 650px; margin-bottom:40px; font-size: 22px; line-height: 1.6;">
+            Ajoyib 3D kiberpank koinotiga xush kelibsiz!<br>Dushmanlarni yo'q qiling va qimmatbaho tangalarni yig'ing.<br><br>
+            <span style="color:#e2e8f0;"><b>Kompyuter:</b> A/D harakat, Space - Sakrash</span><br>
+            <span style="color:#e2e8f0;"><b>Telefon:</b> Surish orqali harakat. Lazer avtomat otadi.</span>
+        </p>
+        <button id="start-btn" class="main-btn">Jangga Kirish</button>
+        <button id="open-shop-btn" class="main-btn shop-btn">🛒 Kema Do'koni</button>
+    </div>
+
+    <div id="shop-screen" class="screen">
+        <h1>Kosmik Angar</h1>
+        <div style="font-size: 30px; margin-bottom: 35px; color:#f59e0b; font-weight:bold; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 20px rgba(245, 158, 11, 0.5);">Sizning Hisobingiz: <span id="shop-coins">0</span> 💰</div>
+        <div class="skins-container" id="skins-list">
+            <!-- Dinamik qo'shiladi -->
+        </div>
+        <button id="close-shop-btn" class="main-btn">Orqaga</button>
+    </div>
+
+    <div id="pause-screen" class="screen">
+        <h1>PAUZA</h1>
+        <button id="resume-btn" class="main-btn">Davom etish</button>
+        <button id="quit-btn" class="main-btn danger-btn">Asosiy Menyu</button>
+    </div>
+
+    <div id="game-over" class="screen">
+        <h1 style="color: #f43f5e; text-shadow: 0 0 30px rgba(244, 63, 94, 0.8), 0 0 10px #fff;">KEMA QULADI</h1>
+        <div style="font-size: 28px; text-align: center; background: rgba(0,0,0,0.6); padding: 30px 50px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px; backdrop-filter: blur(10px); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+            Omon qolish vaqti: <span id="final-time" style="color:#38bdf8; font-weight: bold; font-family:'Orbitron', sans-serif;">0</span>s<br><br>
+            Yo'q qilindi: <span id="final-kills" style="color:#f43f5e; font-weight: bold; font-family:'Orbitron', sans-serif;">0</span> dushman<br><br>
+            Yig'ildi: <span id="final-coins" style="color:#f59e0b; font-weight: bold; font-family:'Orbitron', sans-serif;">0</span> 💰
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button id="restart-btn" class="main-btn">Qayta Urinish</button>
+            <button id="go-shop-btn" class="main-btn shop-btn">🛒 Do'kon</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ==========================================
+        // OVOZ (AUDIO) TIZIMI (Web Audio API)
+        // ==========================================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        const sfx = {
+            shoot: () => {
+                if(audioCtx.state === 'suspended') return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime); 
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            },
+            explosion: () => {
+                if(audioCtx.state === 'suspended') return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            },
+            coin: () => {
+                if(audioCtx.state === 'suspended') return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(1600, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            },
+            powerup: () => {
+                if(audioCtx.state === 'suspended') return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            },
+            damage: () => {
+                if(audioCtx.state === 'suspended') return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        };
+
+        // --- Xotira (LocalStorage) tizimi ---
+        let totalCoins = parseInt(localStorage.getItem('spaceCoins')) || 0;
+        let ownedSkins = JSON.parse(localStorage.getItem('spaceOwnedSkins')) || [0];
+        let currentSkinIndex = parseInt(localStorage.getItem('spaceCurrentSkin')) || 0;
+
+        const skins = [
+            { id: 0, name: "Asosiy", price: 0, body: 0x94a3b8, wing: 0x0284c7, glow: 0x38bdf8 },
+            { id: 1, name: "Qizil Ajdaho", price: 50, body: 0xef4444, wing: 0x7f1d1d, glow: 0xf43f5e },
+            { id: 2, name: "Oltin Qush", price: 150, body: 0xfbbf24, wing: 0xb45309, glow: 0xf59e0b },
+            { id: 3, name: "Qora Pantera", price: 300, body: 0x1e293b, wing: 0x6d28d9, glow: 0xa855f7 },
+            { id: 4, name: "Zaharli", price: 500, body: 0x22c55e, wing: 0x14532d, glow: 0x4ade80 }
+        ];
+
+        // --- Sahnani sozlash ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x030008);
+        
+        // BUG FIX: Tuman (Fog) ancha yupqa qilindi, shunda uzoqdagi sayyora aniq ko'rinadi.
+        scene.fog = new THREE.FogExp2(0x030008, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0x38bdf8, 1);
+        dirLight.position.set(-50, 100, -50);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        // --- YANADA TAKOMILLASHTIRILGAN O'YIN MAYDONI (ENVIRONMENT) ---
+        
+        // 1. Asosiy zamin to'ri (Grid) - Kiberpank uslubida
+        const gridGroup = new THREE.Group();
+        const grid1 = new THREE.GridHelper(1000, 100, 0x0284c7, 0x0f172a);
+        grid1.position.y = -5;
+        gridGroup.add(grid1);
+        
+        const grid2 = new THREE.GridHelper(1000, 100, 0xa855f7, 0x0f172a);
+        grid2.position.y = 80; // Tepadagi to'r (Tunnel effekti)
+        gridGroup.add(grid2);
+        scene.add(gridGroup);
+
+        // 2. Orqa fondagi ulkan Sayyora (Planet) - Endi aniq ko'rinadi!
+        const planetGeo = new THREE.SphereGeometry(150, 64, 64);
+        const planetMat = new THREE.MeshStandardMaterial({
+            color: 0x4f46e5, emissive: 0x1e1b4b, emissiveIntensity: 0.5, roughness: 0.8, flatShading: true
+        });
+        const planet = new THREE.Mesh(planetGeo, planetMat);
+        planet.position.set(100, 30, -500); // Yaqinroqqa olindi
+        scene.add(planet);
+
+        // 3. Sayyora halqalari
+        const ringGeo = new THREE.RingGeometry(180, 260, 64);
+        const ringMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8, emissive: 0x0284c7, transparent: true, opacity: 0.4, side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.set(100, 30, -500);
+        ring.rotation.x = Math.PI / 2.2;
+        ring.rotation.y = Math.PI / 6;
+        scene.add(ring);
+        
+        // Ulkan yoritgich sayyora ortidan
+        const planetLight = new THREE.PointLight(0xa855f7, 2, 800);
+        planetLight.position.set(100, 30, -550);
+        scene.add(planetLight);
+
+        // 4. Yulduzlar va chang zarrachalari
+        const starsGeo = new THREE.BufferGeometry();
+        const starsCount = 4000;
+        const posArray = new Float32Array(starsCount * 3);
+        for(let i = 0; i < starsCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 1500;
+        }
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const starsMat = new THREE.PointsMaterial({size: 1.2, color: 0xffffff, transparent: true, opacity: 0.9});
+        const stars = new THREE.Points(starsGeo, starsMat);
+        scene.add(stars);
+
+        // 5. Yon atrofdagi ulkan kiber-inshootlar
+        const envObjects = [];
+        const pillarGeo = new THREE.BoxGeometry(10, 150, 10);
+        const pillarMat = new THREE.MeshStandardMaterial({ 
+            color: 0x020617, roughness: 0.2, emissive: 0x0ea5e9, emissiveIntensity: 0.6, wireframe: true 
+        });
+        
+        function spawnEnvObject() {
+            const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+            const side = Math.random() > 0.5 ? 1 : -1;
+            pillar.position.set(side * (80 + Math.random() * 40), 0, -600);
+            
+            // Atrofida aylanuvchi qizil yoki yashil halqalar
+            const accentGeo = new THREE.TorusGeometry(15, 0.5, 16, 32);
+            const accentMat = new THREE.MeshBasicMaterial({color: Math.random() > 0.5 ? 0xf43f5e : 0x10b981});
+            const accent = new THREE.Mesh(accentGeo, accentMat);
+            accent.rotation.x = Math.PI / 2;
+            accent.position.y = (Math.random() - 0.5) * 100;
+            pillar.add(accent);
+
+            scene.add(pillar);
+            envObjects.push(pillar);
+        }
+
+        // --- O'yinchi Kemasi ---
+        const player = new THREE.Group();
+        const coreGeo = new THREE.ConeGeometry(1.5, 4, 8);
+        coreGeo.rotateX(-Math.PI / 2);
+        const coreMat = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.8, flatShading: true });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        core.castShadow = true;
+        player.add(core);
+
+        const wingGeo = new THREE.BoxGeometry(6, 0.5, 2);
+        const wingMat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.7 });
+        const wings = new THREE.Mesh(wingGeo, wingMat);
+        wings.position.set(0, 0, 0.5);
+        wings.castShadow = true;
+        player.add(wings);
+        
+        const engineLight = new THREE.PointLight(0x00ffff, 3, 20);
+        engineLight.position.set(0, 0, 2);
+        player.add(engineLight);
+
+        // Chiroyli Qalqon pufagi (Shield)
+        const shieldGeo = new THREE.SphereGeometry(3.5, 32, 32);
+        const shieldMat = new THREE.MeshStandardMaterial({ 
+            color: 0x00ffff, emissive: 0x0088ff, transparent: true, opacity: 0.3, wireframe: true 
+        });
+        const shieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+        shieldMesh.visible = false;
+        player.add(shieldMesh);
+
+        function applySkin() {
+            const s = skins[currentSkinIndex];
+            coreMat.color.setHex(s.body);
+            wingMat.color.setHex(s.wing);
+            engineLight.color.setHex(s.glow);
+            shieldMat.color.setHex(s.glow);
+            shieldMat.emissive.setHex(s.glow);
+        }
+        applySkin();
+
+        // --- Kameralar ---
+        const camViews = [
+            { pos: new THREE.Vector3(0, 10, 22), look: new THREE.Vector3(0, 2, -10) }, 
+            { pos: new THREE.Vector3(0, 50, 15), look: new THREE.Vector3(0, 0, -25) },  
+            { pos: new THREE.Vector3(0, 3, 2), look: new THREE.Vector3(0, 2, -50) }     
+        ];
+        let currentCam = 0;
+        function updateCameraView() {
+            const v = camViews[currentCam];
+            camera.position.copy(v.pos);
+            camera.lookAt(v.look);
+        }
+        updateCameraView();
+
+        // --- O'zgaruvchilar ---
+        const enemies = [];
+        const playerLasers = [];
+        const enemyLasers = [];
+        const particles = [];
+        const drops = [];
+
+        let gameActive = false, isPaused = false;
+        let gameTime = 0, killCount = 0, currentCoins = 0, playerHP = 3;
+        let baseSpeed = 100, lastLaserTime = 0; 
+        
+        let isShieldActive = false, shieldTimer = 0;
+        let isRapidFire = false, rapidFireTimer = 0;
+        let isSlowed = false, slowTimer = 0;
+        let invulnerableTimer = 0;
+
+        const timeEl = document.getElementById('time');
+        const killEl = document.getElementById('kill-count');
+        const coinEl = document.getElementById('coin-count');
+        const hpEl = document.getElementById('hp-count');
+        const buffMsg = document.getElementById('buff-message');
+        const buffTimersUI = document.getElementById('buff-timers');
+
+        const enemyMats = [
+            new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x880000, roughness: 0.3, flatShading: true }), 
+            new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x884400, roughness: 0.5, flatShading: true }), 
+            new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x440088, roughness: 0.2, flatShading: true })  
+        ];
+        
+        const coinGeo = new THREE.TorusGeometry(1.5, 0.4, 16, 32); 
+        const coinMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 1, roughness: 0.1, emissive: 0x664400 });
+        
+        const boxGeo = new THREE.OctahedronGeometry(2, 0); // Qutichalar endi Olmos shaklida
+        const buffMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669 });
+        const debuffMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xbe123c });
+
+        // --- Boshqaruv ---
+        const keys = { a: false, d: false, ArrowLeft: false, ArrowRight: false, ' ': false };
+        window.addEventListener('keydown', e => { 
+            if (keys.hasOwnProperty(e.key.toLowerCase()) || keys.hasOwnProperty(e.key)) keys[e.key.toLowerCase()] = true; 
+            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+            if (e.key === 'c' || e.key === 'C') { currentCam = (currentCam + 1) % camViews.length; updateCameraView(); }
+        });
+        window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.key.toLowerCase()) || keys.hasOwnProperty(e.key)) keys[e.key.toLowerCase()] = false; });
+        document.getElementById('cam-btn').addEventListener('click', () => { currentCam = (currentCam + 1) % camViews.length; updateCameraView(); });
+
+        let touchStartX = 0, touchStartY = 0, touchCurrentX = 0, isTouching = false;
+        window.addEventListener('touchstart', e => {
+            if(!gameActive || isPaused) return;
+            touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+            touchCurrentX = touchStartX; isTouching = true;
+        }, { passive: false });
+        window.addEventListener('touchmove', e => {
+            if(!gameActive || isPaused) return;
+            e.preventDefault();
+            const currentX = e.touches[0].clientX, currentY = e.touches[0].clientY;
+            const dx = currentX - touchCurrentX;
+            if(!isSlowed) player.position.x += dx * 0.15; else player.position.x += dx * 0.05;
+            if (currentY - touchStartY < -40 && isGrounded) { playerVelocityY = jumpStrength; isGrounded = false; touchStartY = currentY; }
+            touchCurrentX = currentX;
+        }, { passive: false });
+        window.addEventListener('touchend', () => { isTouching = false; });
+
+        let playerVelocityY = 0; const gravity = -60; const jumpStrength = 25; let isGrounded = true;
+
+        // --- O'yin Logikasi ---
+        function createExplosion(x, y, z, color) {
+            sfx.explosion();
+            const mat = new THREE.MeshBasicMaterial({ color: color });
+            const geo = new THREE.BoxGeometry(1.0, 1.0, 1.0);
+            for(let i=0; i<30; i++) {
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, y, z);
+                mesh.velocity = new THREE.Vector3((Math.random()-0.5)*60, (Math.random()-0.5)*60+20, (Math.random()-0.5)*60);
+                mesh.life = 1.0; scene.add(mesh); particles.push(mesh);
+            }
+        }
+
+        function fireLaser() {
+            sfx.shoot();
+            const geo = new THREE.CylinderGeometry(0.3, 0.3, 8); geo.rotateX(Math.PI / 2);
+            const mat = new THREE.MeshBasicMaterial({ color: skins[currentSkinIndex].glow });
+            for(let offset of [-2.5, 2.5]) {
+                const laser = new THREE.Mesh(geo, mat);
+                laser.position.copy(player.position); laser.position.x += offset; laser.position.z -= 2;
+                scene.add(laser); playerLasers.push(laser);
+            }
+        }
+
+        function fireEnemyLaser(pos) {
+            sfx.shoot();
+            const geo = new THREE.CylinderGeometry(0.5, 0.5, 6); geo.rotateX(Math.PI / 2);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const laser = new THREE.Mesh(geo, mat);
+            laser.position.copy(pos); laser.position.z += 3;
+            const dir = new THREE.Vector3(); dir.subVectors(player.position, laser.position).normalize();
+            laser.velocity = dir.multiplyScalar(180); scene.add(laser); enemyLasers.push(laser);
+        }
+
+        function spawnDrop(pos) {
+            const rand = Math.random();
+            let type, mesh;
+            if(rand < 0.6) {
+                type = 'coin'; mesh = new THREE.Mesh(coinGeo, coinMat);
+            } else if(rand < 0.85) {
+                type = 'buff'; mesh = new THREE.Mesh(boxGeo, buffMat);
+                mesh.add(new THREE.PointLight(0x10b981, 1.5, 30));
+            } else {
+                type = 'debuff'; mesh = new THREE.Mesh(boxGeo, debuffMat);
+                mesh.add(new THREE.PointLight(0xf43f5e, 1.5, 30));
+            }
+            mesh.position.copy(pos); mesh.dropType = type; scene.add(mesh); drops.push(mesh);
+        }
+
+        function showMessage(text, color) {
+            buffMsg.innerText = text; buffMsg.style.color = color; buffMsg.style.textShadow = `0 0 30px ${color}, 0 0 10px #fff`;
+            buffMsg.style.opacity = 1; buffMsg.style.transform = "translate(-50%, -50%) scale(1.3)";
+            setTimeout(() => { buffMsg.style.transform = "translate(-50%, -50%) scale(1.0)"; }, 150);
+            setTimeout(() => { buffMsg.style.opacity = 0; }, 2000);
+        }
+
+        function updateTimersUI() {
+            let html = '';
+            if(shieldTimer > 0) html += `<div class="timer-badge" style="background: rgba(14,165,233,0.3); border-color: #0ea5e9; box-shadow: 0 0 15px rgba(14,165,233,0.5);">🛡️ Qalqon: ${shieldTimer.toFixed(1)}s</div>`;
+            if(rapidFireTimer > 0) html += `<div class="timer-badge" style="background: rgba(245,158,11,0.3); border-color: #f59e0b; box-shadow: 0 0 15px rgba(245,158,11,0.5);">🔥 Tez Otar: ${rapidFireTimer.toFixed(1)}s</div>`;
+            if(slowTimer > 0) html += `<div class="timer-badge" style="background: rgba(225,29,72,0.3); border-color: #e11d48; box-shadow: 0 0 15px rgba(225,29,72,0.5);">🧊 Sekin: ${slowTimer.toFixed(1)}s</div>`;
+            buffTimersUI.innerHTML = html;
+        }
+
+        function damagePlayer() {
+            if(isShieldActive || invulnerableTimer > 0) return;
+            sfx.damage();
+            playerHP--; updateHP();
+            if(playerHP <= 0) {
+                createExplosion(player.position.x, player.position.y, player.position.z, 0xffffff);
+                endGame();
+            } else {
+                createExplosion(player.position.x, player.position.y, player.position.z, 0xff0000);
+                invulnerableTimer = 1.5; coreMat.emissive.setHex(0xff0000);
+            }
+        }
+
+        function updateHP() {
+            let str = ""; for(let i=0; i<playerHP; i++) str += "❤️";
+            hpEl.innerText = str === "" ? "💀" : str;
+        }
+
+        class Enemy {
+            constructor() {
+                const rand = Math.random();
+                if(rand < 0.15) this.type = 2; else if(rand < 0.4) this.type = 1; else this.type = 0;
+                this.hp = this.type === 1 ? 5 : (this.type === 2 ? 2 : 1);
+                
+                let geo;
+                if(this.type === 0) geo = new THREE.TetrahedronGeometry(3.5, 0);
+                else if(this.type === 1) geo = new THREE.BoxGeometry(5, 5, 5);
+                else geo = new THREE.IcosahedronGeometry(3, 0);
+
+                this.mesh = new THREE.Mesh(geo, enemyMats[this.type]); this.mesh.castShadow = true;
+                this.startX = (Math.random() - 0.5) * 80; 
+                this.mesh.position.set(this.startX, Math.random() * 5 + 2, -450); 
+                this.timeOffset = Math.random() * Math.PI * 2;
+                scene.add(this.mesh);
+            }
+            update(delta, currentSpeed, time) {
+                if(this.type === 2) this.mesh.position.x = this.startX + Math.sin(time * 3 + this.timeOffset) * 25;
+                this.mesh.position.z += currentSpeed * delta;
+                this.mesh.rotation.x += delta * 3; this.mesh.rotation.y += delta * 3;
+
+                if(this.type === 1 && Math.random() < delta * 0.8) { 
+                    if(this.mesh.position.z > -250 && this.mesh.position.z < -30) fireEnemyLaser(this.mesh.position);
+                }
+            }
+        }
+
+        // --- O'yin Sikli ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!gameActive || isPaused) return;
+            
+            const delta = clock.getDelta(); gameTime += delta;
+            timeEl.innerText = gameTime.toFixed(1);
+            const currentSpeed = baseSpeed + gameTime * 3.5; 
+            
+            stars.position.z += currentSpeed * delta * 0.2; 
+            stars.rotation.z += delta * 0.05; 
+            if(stars.position.z > 600) stars.position.z = 0;
+            
+            planet.rotation.y += delta * 0.03; 
+            ring.rotation.z -= delta * 0.08;
+
+            gridGroup.position.z = (gameTime * currentSpeed) % 100;
+
+            if (Math.random() < delta * 2) spawnEnvObject();
+            for(let i = envObjects.length - 1; i >= 0; i--) {
+                const obj = envObjects[i]; obj.position.z += currentSpeed * delta;
+                obj.children[0].rotation.z += delta * 3; // Halqa aylanadi
+                if(obj.position.z > 50) { scene.remove(obj); envObjects.splice(i, 1); }
+            }
+            
+            if(invulnerableTimer > 0) {
+                invulnerableTimer -= delta;
+                coreMat.emissive.setHex(Math.floor(gameTime * 15) % 2 === 0 ? 0xff0000 : 0x000000);
+                if(invulnerableTimer <= 0) coreMat.emissive.setHex(0x000000);
+            }
+            
+            if(shieldTimer > 0) { shieldTimer -= delta; shieldMesh.rotation.y += delta * 2; shieldMesh.rotation.x += delta; if(shieldTimer <= 0) { isShieldActive = false; shieldMesh.visible = false; } }
+            if(rapidFireTimer > 0) rapidFireTimer -= delta; else isRapidFire = false;
+            if(slowTimer > 0) slowTimer -= delta; else isSlowed = false;
+
+            updateTimersUI();
+
+            const moveSpeed = isSlowed ? 25 : 65; let targetBank = 0;
+            if (keys['a'] || keys['ArrowLeft']) { player.position.x -= moveSpeed * delta; targetBank = Math.PI / 3; }
+            if (keys['d'] || keys['ArrowRight']) { player.position.x += moveSpeed * delta; targetBank = -Math.PI / 3; }
+            player.rotation.z += (targetBank - player.rotation.z) * 10 * delta;
+            player.position.x = Math.max(-45, Math.min(45, player.position.x));
+            if (keys[' '] && isGrounded) { playerVelocityY = jumpStrength; isGrounded = false; }
+            
+            playerVelocityY += gravity * delta; player.position.y += playerVelocityY * delta;
+            if (player.position.y <= 2) { player.position.y = 2; playerVelocityY = 0; isGrounded = true; }
+            
+            const fireRate = isRapidFire ? 0.1 : 0.25;
+            if(gameTime - lastLaserTime > fireRate) { fireLaser(); lastLaserTime = gameTime; }
+
+            for(let i = playerLasers.length - 1; i >= 0; i--) {
+                const laser = playerLasers[i]; laser.position.z -= 500 * delta;
+                if(laser.position.z < -550) { scene.remove(laser); playerLasers.splice(i, 1); }
+            }
+
+            const playerBox = new THREE.Box3().setFromObject(player);
+            if(isShieldActive) playerBox.expandByScalar(1.5); else playerBox.expandByScalar(-0.5);
+
+            for(let i = enemyLasers.length - 1; i >= 0; i--) {
+                const laser = enemyLasers[i]; laser.position.addScaledVector(laser.velocity, delta);
+                const laserBox = new THREE.Box3().setFromObject(laser);
+                if(playerBox.intersectsBox(laserBox)) {
+                    scene.remove(laser); enemyLasers.splice(i, 1);
+                    if(isShieldActive) createExplosion(laser.position.x, laser.position.y, laser.position.z, 0x0ea5e9);
+                    else damagePlayer();
+                    continue;
+                }
+                if(laser.position.z > 50 || laser.position.y < 0) { scene.remove(laser); enemyLasers.splice(i, 1); }
+            }
+
+            const spawnRate = Math.max(0.1, 0.5 - gameTime * 0.005);
+            if (Math.random() < delta / spawnRate) enemies.push(new Enemy());
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const enemy = enemies[i]; enemy.update(delta, currentSpeed, gameTime);
+                const enemyBox = new THREE.Box3().setFromObject(enemy.mesh);
+                let hitByLaser = false;
+                for(let j = playerLasers.length - 1; j >= 0; j--) {
+                    const laserBox = new THREE.Box3().setFromObject(playerLasers[j]);
+                    if(enemyBox.intersectsBox(laserBox)) {
+                        enemy.hp--; scene.remove(playerLasers[j]); playerLasers.splice(j, 1); hitByLaser = true;
+                        if(enemy.hp <= 0) {
+                            createExplosion(enemy.mesh.position.x, enemy.mesh.position.y, enemy.mesh.position.z, enemy.mesh.material.color);
+                            if(Math.random() < 0.8) spawnDrop(enemy.mesh.position);
+                            scene.remove(enemy.mesh); enemies.splice(i, 1); killCount++; killEl.innerText = killCount;
+                        } else {
+                            enemy.mesh.material.emissive.setHex(0xffffff);
+                            setTimeout(() => { if(enemy && enemy.mesh) enemy.mesh.material.emissive.setHex(enemyMats[enemy.type].emissive.getHex()); }, 50);
+                        }
+                        break;
+                    }
+                }
+                if(hitByLaser && enemy.hp <= 0) continue;
+                enemyBox.expandByScalar(-0.5);
+                if (playerBox.intersectsBox(enemyBox)) {
+                    createExplosion(enemy.mesh.position.x, enemy.mesh.position.y, enemy.mesh.position.z, enemy.mesh.material.color);
+                    scene.remove(enemy.mesh); enemies.splice(i, 1);
+                    if(!isShieldActive) damagePlayer();
+                    continue;
+                }
+                if (enemy.mesh.position.z > 30) { scene.remove(enemy.mesh); enemies.splice(i, 1); }
+            }
+
+            for(let i = drops.length - 1; i >= 0; i--) {
+                const drop = drops[i]; drop.position.z += currentSpeed * delta; drop.rotation.y += delta * 4;
+                if(drop.dropType !== 'coin') drop.rotation.x += delta * 3;
+                const dropBox = new THREE.Box3().setFromObject(drop);
+                if(playerBox.intersectsBox(dropBox)) {
+                    if(drop.dropType === 'coin') {
+                        sfx.coin();
+                        currentCoins += 5; coinEl.innerText = currentCoins;
+                    } else if(drop.dropType === 'buff') {
+                        sfx.powerup();
+                        const r = Math.random();
+                        if(r < 0.4) { isShieldActive = true; shieldTimer = 8; shieldMesh.visible = true; showMessage("QALQON FAOL!", "#0ea5e9"); }
+                        else if(r < 0.8) { isRapidFire = true; rapidFireTimer = 8; showMessage("TEZKOR OTAR!", "#f59e0b"); }
+                        else { playerHP = Math.min(3, playerHP + 1); updateHP(); showMessage("+1 JON", "#10b981"); }
+                    } else if(drop.dropType === 'debuff') {
+                        sfx.damage();
+                        isSlowed = true; slowTimer = 5; showMessage("SEKINLASHISH!", "#f43f5e");
+                    }
+                    scene.remove(drop); drops.splice(i, 1); continue;
+                }
+                if(drop.position.z > 30) { scene.remove(drop); drops.splice(i, 1); }
+            }
+
+            for(let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i]; p.position.addScaledVector(p.velocity, delta);
+                p.rotation.x += p.rotationSpeed?.x || 0; p.rotation.y += p.rotationSpeed?.y || 0; p.life -= delta * 1.5;
+                p.material.opacity = Math.max(0, p.life); p.material.transparent = true;
+                if(p.life <= 0) { scene.remove(p); particles.splice(i, 1); }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // --- Menyular ---
+        function startGame() {
+            if(audioCtx.state === 'suspended') audioCtx.resume(); 
+            
+            document.getElementById('start-screen').style.display = 'none'; document.getElementById('game-over').style.display = 'none'; document.getElementById('pause-screen').style.display = 'none';
+            if(player.parent !== scene) scene.add(player);
+            gameActive = true; isPaused = false; gameTime = 0; killCount = 0; currentCoins = 0; playerHP = 3; lastLaserTime = 0; 
+            killEl.innerText = "0"; coinEl.innerText = "0"; updateHP(); buffTimersUI.innerHTML = '';
+            player.position.set(0, 2, 0); playerVelocityY = 0; isGrounded = true; player.rotation.z = 0;
+            isShieldActive = false; shieldMesh.visible = false; isRapidFire = false; isSlowed = false; invulnerableTimer = 0; coreMat.emissive.setHex(0x000000);
+            shieldTimer = 0; rapidFireTimer = 0; slowTimer = 0;
+
+            enemies.forEach(e => scene.remove(e.mesh)); enemies.length = 0;
+            playerLasers.forEach(l => scene.remove(l)); playerLasers.length = 0;
+            enemyLasers.forEach(l => scene.remove(l)); enemyLasers.length = 0;
+            drops.forEach(d => scene.remove(d)); drops.length = 0;
+            particles.forEach(p => scene.remove(p)); particles.length = 0;
+            envObjects.forEach(o => scene.remove(o)); envObjects.length = 0;
+            
+            clock.start(); animate();
+        }
+
+        function endGame() {
+            gameActive = false; scene.remove(player); 
+            totalCoins += currentCoins; localStorage.setItem('spaceCoins', totalCoins);
+            document.getElementById('final-time').innerText = gameTime.toFixed(1);
+            document.getElementById('final-kills').innerText = killCount;
+            document.getElementById('final-coins').innerText = currentCoins;
+            setTimeout(() => document.getElementById('game-over').style.display = 'flex', 1000);
+        }
+
+        function togglePause() {
+            if(!gameActive) return; isPaused = !isPaused;
+            if(isPaused) document.getElementById('pause-screen').style.display = 'flex';
+            else { document.getElementById('pause-screen').style.display = 'none'; clock.getDelta(); }
+        }
+
+        // --- Do'kon ---
+        function renderShop() {
+            document.getElementById('shop-coins').innerText = totalCoins;
+            const container = document.getElementById('skins-list'); container.innerHTML = '';
+            skins.forEach((skin, index) => {
+                const isOwned = ownedSkins.includes(skin.id); const isSelected = currentSkinIndex === index;
+                let btnHtml = isSelected ? `<button class="skin-btn" style="background:#10b981" disabled>Tanlangan</button>` :
+                              isOwned ? `<button class="skin-btn" onclick="selectSkin(${index})">Tanlash</button>` :
+                              `<button class="skin-btn" style="background:#f59e0b; color:#fff;" onclick="buySkin(${index})">Sotib olish</button>`;
+                container.innerHTML += `<div class="skin-card ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}">
+                    <h3>${skin.name}</h3><div style="width:100%; height:60px; background:#${skin.body.toString(16)}; margin-bottom:15px; border-radius:8px; box-shadow:0 0 15px #${skin.glow.toString(16)}"></div>
+                    <div class="skin-price">${skin.price === 0 ? 'Tekin' : skin.price + ' 💰'}</div>${btnHtml}</div>`;
+            });
+        }
+
+        window.buySkin = function(index) {
+            const skin = skins[index];
+            if(totalCoins >= skin.price) {
+                totalCoins -= skin.price; ownedSkins.push(skin.id);
+                localStorage.setItem('spaceCoins', totalCoins); localStorage.setItem('spaceOwnedSkins', JSON.stringify(ownedSkins));
+                selectSkin(index);
+            } else alert("Pulingiz yetarli emas!");
+        };
+
+        window.selectSkin = function(index) { currentSkinIndex = index; localStorage.setItem('spaceCurrentSkin', currentSkinIndex); applySkin(); renderShop(); };
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+        document.getElementById('pause-btn').addEventListener('click', togglePause);
+        document.getElementById('resume-btn').addEventListener('click', togglePause);
+        document.getElementById('quit-btn').addEventListener('click', () => { document.getElementById('pause-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; gameActive = false; });
+        document.getElementById('open-shop-btn').addEventListener('click', () => { document.getElementById('start-screen').style.display = 'none'; document.getElementById('shop-screen').style.display = 'flex'; renderShop(); });
+        document.getElementById('go-shop-btn').addEventListener('click', () => { document.getElementById('game-over').style.display = 'none'; document.getElementById('shop-screen').style.display = 'flex'; renderShop(); });
+        document.getElementById('close-shop-btn').addEventListener('click', () => { document.getElementById('shop-screen').style.display = 'none'; document.getElementById('start-screen').style.display = 'flex'; });
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+        renderer.render(scene, camera);
+    </script>
+</body>
+</html>
